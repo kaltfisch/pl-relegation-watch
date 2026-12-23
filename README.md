@@ -3,6 +3,7 @@
 Who is going down from the Premier League in 2026/27? ~~Hopefully both Manchesters~~ This project estimates each club's chance of relegation with a Dixon-Coles goals model and 10,000 simulated seasons.
 
 **[See the current odds](https://kaltfisch.github.io/pl-relegation-watch/)**
+
 ![Relegation odds](docs/screenshot.png)
 
 The site shows each club's relegation odds, how likely it is to finish in each position, and the current table.
@@ -75,4 +76,5 @@ python -m http.server --directory docs
 - Dixon, M. J. and Coles, S. G. (1997). *Modelling Association Football Scores and Inefficiencies in the Football Betting Market.*
 
 This is a student project and is not connected to the Premier League or any club.
-![Time to get a job](docs/time-to-get-a-job.jpg)
+
+<img src="docs/time-to-get-a-job.jpg" alt="Time to get a job" width="200"/>
