@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PL Relegation Watch</title>
-<meta name="claude:search" content="A Premier League relegation forecast page. It shows each club's chance of going down from simulated seasons, a grid of likely finishing positions and the current table. Laid out like the pink Saturday football paper.">
+<meta name="description" content="Live relegation odds for every Premier League club, from 10,000 simulated seasons.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.1/wdth.css">
 <style>
 
@@ -32,6 +32,10 @@ section { padding: 44px 0; border-top: 3px solid var(--ink); }
 .soft { color: var(--ink-soft); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.footnote { display: grid; grid-template-columns: 1fr 340px; gap: 40px; align-items: center; }
+.footnote img { width: 100%; height: auto; display: block; }
+@media (max-width: 760px) { .footnote { grid-template-columns: 1fr; gap: 24px; } }
 </style>
 </head>
 <body>
@@ -110,12 +114,15 @@ h1 { font-size: clamp(44px, 9vw, 92px); line-height: .92; min-height: 1.84em; }
     <table id="table" class="num"></table>
   </section>
 
-  <section>
-    <h2>How it works</h2>
-    <p>Every club gets an attack rating and a defence rating, estimated from Premier League results since 2021. The ratings give the expected goals in each remaining match.</p>
-    <p id="method"></p>
-    <p>The model knows nothing about injuries, transfers, new managers or points deductions. Hull and Coventry have no earlier Premier League results in the data, so their odds are the least certain.</p>
-    <p class="soft">Sources: DataHub for past seasons, football-data.org for this one. A student project, not connected to the Premier League or any club. <a href="https://github.com/kaltfisch/pl-relegation-watch" style="color:inherit">Code on GitHub</a>.</p>
+  <section class="footnote">
+    <div>
+          <h2>How it works</h2>
+          <p>Every club gets an attack rating and a defence rating, estimated from Premier League results since 2021. The ratings give the expected goals in each remaining match.</p>
+          <p id="method"></p>
+          <p>The model knows nothing about injuries, transfers, new managers or points deductions. Hull and Coventry have no earlier Premier League results in the data, so their odds are the least certain.</p>
+          <p class="soft">Sources: DataHub for past seasons, football-data.org for this one. A student project, not connected to the Premier League or any club. <a href="https://github.com/kaltfisch/pl-relegation-watch" style="color:inherit">Code on GitHub</a>.</p>
+    </div>
+    <img src="gyok-of-doom-and-despair.jpg" alt="Gyok of doom and despair">
   </section>
 </div>
 
