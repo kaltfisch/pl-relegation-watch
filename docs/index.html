@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PL Relegation Watch</title>
+<meta name="claude:search" content="A Premier League relegation forecast page. It shows each club's chance of going down from simulated seasons, a grid of likely finishing positions and the current table. Laid out like the pink Saturday football paper.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.1/wdth.css">
+<style>
+
+:root {
+  color-scheme: light;
+  --paper: #f6cdc6;
+  --paper-deep: #efb8b0;
+  --ink: #221316;
+  --ink-soft: #64434a;
+  --risk: #8a0f2b;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.5 "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
+}
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 18px; }
+h1, h2 { font-stretch: 62%; font-weight: 850; line-height: 1; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(30px, 5vw, 42px); }
+p { max-width: 62ch; margin: 10px 0 0; }
+section { padding: 44px 0; border-top: 3px solid var(--ink); }
+.num { font-variant-numeric: tabular-nums; }
+.soft { color: var(--ink-soft); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<style>
+.mast { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 16px 0 12px; border-bottom: 1px solid var(--ink); }
+.mast strong { font-stretch: 75%; font-weight: 800; font-size: 20px; }
+.hero { padding: 26px 0 30px; }
+.hero p { margin-top: 20px; }
+h1 { font-size: clamp(44px, 9vw, 92px); line-height: .92; min-height: 1.84em; }
+</style>
+<div class="wrap">
+  <header class="mast">
+    <strong>PL Relegation Watch</strong>
+    <span id="status" class="soft num">Loading the latest odds</span>
+  </header>
+  <div class="hero">
+    <h1 id="headline"></h1>
+    <p id="standfirst"></p>
+  </div>
+</div>
+
+<style>
+#odds { list-style: none; margin: 24px 0 0; padding: 0; }
+#odds li { display: grid; grid-template-columns: 9.2em 1fr 4.2em; gap: 0 14px; align-items: center; padding: 7px 0; }
+#odds .team { font-weight: 700; line-height: 1.15; }
+#odds .team small { display: block; font-weight: 400; font-size: 14px; color: var(--ink-soft); }
+#odds .track { height: 26px; background: var(--paper-deep); border-radius: 0 4px 4px 0; }
+#odds .bar { height: 100%; background: var(--risk); border-radius: 0 4px 4px 0; }
+#odds .pct { font-stretch: 75%; font-weight: 800; font-size: 25px; text-align: right; }
+@media (max-width: 520px) { #odds li { grid-template-columns: 7.4em 1fr 3.4em; gap: 0 10px; } #odds .pct { font-size: 22px; } }
+</style>
+<div class="wrap">
+  <section>
+    <h2>Chance of going down</h2>
+    <ol id="odds"></ol>
+    <p id="safe" class="soft"></p>
+  </section>
+
+<style>
+#readout { min-height: 3em; font-weight: 600; }
+#grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; margin-top: 10px; }
+#grid th { font-weight: 600; font-size: 14px; text-align: left; padding: 0; white-space: nowrap; }
+#grid thead th { text-align: center; font-weight: 400; font-size: 13px; color: var(--ink-soft); }
+#grid col.name { width: 118px; }
+#grid td { height: 24px; padding: 0; background: var(--paper-deep); cursor: pointer; }
+#grid td:hover, #grid td.on { outline: 2px solid var(--ink); }
+#grid .drop { border-left: 3px solid var(--ink); }
+#grid td.now { box-shadow: inset 0 0 0 2px var(--ink); }
+@media (max-width: 620px) {
+  #grid { border-spacing: 1px; }
+  #grid col.name { width: 88px; }
+  #grid th { font-size: 13px; font-stretch: 75%; }
+  #grid thead .minor { font-size: 0; }
+}
+</style>
+  <section>
+    <h2>Where each club could finish</h2>
+    <p>Darker means more likely. The outlined square is where the club sits today, and everything right of the heavy line goes down. Hover over a square for its odds.</p>
+    <p id="readout" class="num" aria-live="polite"></p>
+    <table id="grid"></table>
+  </section>
+
+<style>
+#table { border-collapse: collapse; width: 100%; margin-top: 18px; }
+#table th, #table td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--paper-deep); }
+#table th { font-size: 14px; font-weight: 600; color: var(--ink-soft); border-color: var(--ink); }
+#table .l { text-align: left; }
+#table td.l { font-weight: 700; }
+#table tr.line td { border-top: 3px solid var(--ink); }
+#table td:last-child { font-weight: 700; }
+@media (max-width: 520px) { #table { font-size: 15px; } }
+</style>
+  <section>
+    <h2>The table today</h2>
+    <table id="table" class="num"></table>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p>Every club gets an attack rating and a defence rating, estimated from Premier League results since 2021. The ratings give the expected goals in each remaining match.</p>
+    <p id="method"></p>
+    <p>The model knows nothing about injuries, transfers, new managers or points deductions. Hull and Coventry have no earlier Premier League results in the data, so their odds are the least certain.</p>
+    <p class="soft">Sources: DataHub for past seasons, football-data.org for this one. A student project, not connected to the Premier League or any club. <a href="https://github.com/kaltfisch/pl-relegation-watch" style="color:inherit">Code on GitHub</a>.</p>
+  </section>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const word = n => words[n] ?? String(n);
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+  const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+
+  const pct = p => p < 0.001 ? "<0.1%" : p > 0.999 ? ">99.9%"
+    : p < 0.01 || p > 0.99 ? (p * 100).toFixed(1) + "%" : Math.round(p * 100) + "%";
+
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  function headline(byRisk) {
+    const deep = byRisk.filter(t => t.relegation >= 0.75).map(t => t.name);
+    const fight = byRisk.filter(t => t.relegation >= 0.1 && t.relegation < 0.75);
+    const left = 3 - deep.length;
+    if (left <= 0) return `${list(deep)} are running out of time`;
+    const places = left === 1 ? "the last spot" : `${word(left)} spots`;
+    const rest = `${word(fight.length)} clubs fighting to avoid ${places}`;
+    return deep.length ? `${list(deep)} in deep trouble, ${rest}` : cap(rest);
+  }
+
+  function render(data) {
+    const teams = data.teams;
+    const byRisk = [...teams].sort((a, b) => b.relegation - a.relegation);
+    const standings = [...teams].sort((a, b) =>
+      b.points - a.points || b.goal_difference - a.goal_difference || b.goals_for - a.goals_for);
+    standings.forEach((t, i) => t.place = i + 1);
+
+    const [y, m, d] = data.updated.split("-").map(Number);
+    const date = new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    $("status").textContent = `Updated ${date}, ${data.matches_played} of 380 matches played`;
+
+    $("headline").textContent = headline(byRisk);
+    const last = standings[16], first = standings[17];
+    const gap = last.points - first.points;
+    $("standfirst").textContent =
+      `${last.name} are the last club above the line, ` +
+      (gap ? `${word(gap)} point${gap > 1 ? "s" : ""} ahead of ${first.name}.` : `level on points with ${first.name}.`) +
+      ` We played out the rest of the season ${data.simulations.toLocaleString("en-GB")} times to see who goes down.`;
+
+    // Odds
+    const shown = byRisk.filter(t => t.relegation >= 0.01);
+    $("odds").replaceChildren(...shown.map(t => {
+      const li = el("li"), team = el("span", "team", t.name), track = el("div", "track"), bar = el("div", "bar");
+      team.append(el("small", "num", `${ordinal(t.place)}, ${t.points} pts`));
+      bar.style.width = t.relegation * 100 + "%";
+      track.append(bar);
+      li.append(team, track, el("span", "pct num", pct(t.relegation)));
+      return li;
+    }));
+    const safe = standings.filter(t => t.relegation < 0.01).map(t => t.name);
+    $("safe").textContent = safe.length ? `Below 1%: ${list(safe)}.` : "";
+
+    // Finishing positions
+    const mean = t => t.positions.reduce((s, p, i) => s + p * (i + 1), 0);
+    const peak = Math.max(...teams.flatMap(t => t.positions));
+    const cols = el("colgroup"), name = el("col", "name"), head = el("thead"), hr = el("tr"), body = el("tbody");
+    cols.append(name);
+    hr.append(el("th"));
+    for (let i = 1; i <= 20; i++) {
+      cols.append(el("col"));
+      const th = el("th", [i === 18 && "drop", ![1, 5, 10, 15, 18, 20].includes(i) && "minor"].filter(Boolean).join(" "), i);
+      th.scope = "col";
+      hr.append(th);
+    }
+    head.append(hr);
+    let on;
+    const pick = (cell, t, i) => {
+      on?.classList.remove("on");
+      (on = cell).classList.add("on");
+      $("readout").textContent = `${t.name}: ${pct(t.positions[i])} chance of finishing ${ordinal(i + 1)}`;
+    };
+    for (const t of [...teams].sort((a, b) => mean(a) - mean(b))) {
+      const tr = el("tr"), th = el("th", "", t.name);
+      th.scope = "row";
+      tr.append(th);
+      t.positions.forEach((p, i) => {
+        const td = el("td", [i === 17 && "drop", i + 1 === t.place && "now"].filter(Boolean).join(" "));
+        td.style.background = `color-mix(in oklab, var(--risk) ${Math.sqrt(p / peak) * 100}%, var(--paper))`;
+        td.setAttribute("aria-label", pct(p));
+        td.onclick = td.onpointerenter = () => pick(td, t, i);
+        tr.append(td);
+        if (t === byRisk[0] && p === Math.max(...t.positions)) pick(td, t, i);
+      });
+      body.append(tr);
+    }
+    $("grid").replaceChildren(cols, head, body);
+
+    // League table
+    const thead = el("thead"), top = el("tr"), rows = el("tbody");
+    [["", "l"], ["Club", "l"], ["Played"], ["GD"], ["Points"], ["Down"]].forEach(([t, c]) => {
+      const th = el("th", c, t); th.scope = "col"; top.append(th);
+    });
+    thead.append(top);
+    for (const t of standings) {
+      const tr = el("tr", t.place === 18 ? "line" : "");
+      const gd = t.goal_difference;
+      tr.append(el("td", "l soft", t.place), el("td", "l", t.name), el("td", "", t.played),
+        el("td", "", gd > 0 ? "+" + gd : gd < 0 ? "−" + -gd : "0"), el("td", "", t.points), el("td", "", pct(t.relegation)));
+      rows.append(tr);
+    }
+    $("table").replaceChildren(thead, rows);
+
+    $("method").textContent =
+      `The ${data.model} model turns those into the chance of every scoreline. We draw a score for each match, ` +
+      `add up the final table, and repeat ${data.simulations.toLocaleString("en-GB")} times. ` +
+      `A club relegated in 3,200 of 10,000 seasons has a 32% chance.`;
+  }
+
+  fetch("predictions.json", { cache: "no-cache" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(err => {
+      console.error(err);
+      $("status").textContent = "Odds not loaded";
+      $("headline").textContent = "The odds didn't load";
+      $("standfirst").textContent = location.protocol === "file:"
+        ? "Browsers block data files on pages opened straight from disk. Run “python -m http.server” in this folder, then open localhost:8000."
+        : "Reload the page to try again.";
+    });
+}
+</script>
+</body>
+</html>
