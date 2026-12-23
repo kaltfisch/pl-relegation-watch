@@ -1,0 +1,8 @@
+pandas
+requests
+statsmodels
+scipy
+numpy
+matplotlib
+jupyter
+python-dotenv
